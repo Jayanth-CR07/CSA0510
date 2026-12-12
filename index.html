@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Municipal Property Tax Management System</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+
+<div id="loginScreen" class="auth-screen">
+
+    <div class="auth-card">
+
+        <div class="auth-header">
+            <div class="auth-logo">🏛️</div>
+            <div>
+                <h1>Municipal Property Tax System</h1>
+                <p>Sign in to continue to your portal</p>
+            </div>
+        </div>
+
+        <div class="portal-tabs">
+            <button type="button"
+                    id="tabUserPortal"
+                    class="portal-tab active"
+                    onclick="switchPortalTab('user')">
+                👤 User Portal
+            </button>
+            <button type="button"
+                    id="tabAdminPortal"
+                    class="portal-tab"
+                    onclick="switchPortalTab('admin')">
+                🛡️ Administrator
+            </button>
+        </div>
+
+        <!-- USER PORTAL AUTH -->
+        <div id="userAuthPanel" class="auth-panel active">
+
+            <div class="auth-subtabs">
+                <button type="button"
+                        id="subTabUserLogin"
+                        class="auth-subtab active"
+                        onclick="switchUserAuthMode('login')">
+                    Existing User Login
+                </button>
+                <button type="button"
+                        id="subTabUserSignup"
+                        class="auth-subtab"
+                        onclick="switchUserAuthMode('signup')">
+                    New User Sign Up
+                </button>
+            </div>
+
+            <!-- EXISTING USER LOGIN -->
+            <form id="userLoginForm" class="auth-form active" onsubmit="handleUserLogin(event)">
+                <div class="form-group">
+                    <label for="userLoginKey">Owner ID or Phone Number</label>
+                    <input id="userLoginKey"
+                           type="text"
+                           required
+                           placeholder="e.g. O0001 or 9876543210">
+                </div>
+
+                <div id="userLoginMessage" class="auth-message"></div>
+
+                <button type="submit" class="primary-btn auth-submit">
+                    Login to User Portal
+                </button>
+            </form>
+
+            <!-- NEW USER SIGN UP -->
+            <form id="userSignupForm" class="auth-form" onsubmit="handleUserSignup(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="signupName">Full Name</label>
+                        <input id="signupName"
+                               type="text"
+                               required
+                               placeholder="Enter full name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupPhone">Phone Number</label>
+                        <input id="signupPhone"
+                               type="text"
+                               required
+                               pattern="[0-9]{10}"
+                               placeholder="10-digit phone">
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="signupEmail">Email</label>
+                        <input id="signupEmail"
+                               type="email"
+                               required
+                               placeholder="Email address">
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="signupAddress">Address</label>
+                        <textarea id="signupAddress"
+                                  required
+                                  placeholder="Complete residential/contact address"></textarea>
+                    </div>
+                </div>
+
+                <div id="userSignupMessage" class="auth-message"></div>
+
+                <button type="submit" class="primary-btn auth-submit">
+                    Create User Account
+                </button>
+            </form>
+
+        </div>
+
+        <!-- ADMINISTRATOR AUTH -->
+        <div id="adminAuthPanel" class="auth-panel">
+
+            <form id="adminLoginForm" class="auth-form active" onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label for="adminUsername">Admin Username</label>
+                    <input id="adminUsername"
+                           type="text"
+                           required
+                           placeholder="Enter admin username">
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                    <label for="adminPassword">Password</label>
+                    <input id="adminPassword"
+                           type="password"
+                           required
+                           placeholder="Enter password">
+                </div>
+
+                <div id="adminLoginMessage" class="auth-message"></div>
+
+                <button type="submit" class="primary-btn auth-submit">
+                    Login as Administrator
+                </button>
+
+                <p class="auth-hint">
+                    Default Administrator credentials: <strong>admin</strong> / <strong>admin123</strong>
+                </p>
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= ADMINISTRATOR PORTAL ================= -->
+
+<div id="adminApp" class="hidden">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">🏛️</div>
+            <div>
+                <h2>Municipal Tax</h2>
+                <span>Administrator Portal</span>
+            </div>
+        </div>
+
+        <nav>
+
+            <button class="nav-item active" onclick="showAdminPage('dashboard', this)">
+                <span>📊</span> Dashboard
+            </button>
+
+            <button class="nav-item" onclick="showAdminPage('owners', this)">
+                <span>👤</span> Property Owners
+            </button>
+
+            <button class="nav-item" onclick="showAdminPage('properties', this)">
+                <span>🏠</span> Properties
+            </button>
+
+            <button class="nav-item" onclick="showAdminPage('assessments', this)">
+                <span>📋</span> Assessments
+            </button>
+
+            <button class="nav-item" onclick="showAdminPage('taxslabs', this)">
+                <span>💰</span> Tax Slabs
+            </button>
+
+            <button class="nav-item" onclick="showAdminPage('payments', this)">
+                <span>💳</span> Payments
+            </button>
+
+            <button class="nav-item" onclick="showAdminPage('dues', this)">
+                <span>⚠️</span> Pending Dues
+            </button>
+
+            <button class="nav-item" onclick="showAdminPage('reports', this)">
+                <span>📈</span> Reports
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Administrator Portal</p>
+            <small>Municipal Corporation</small>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <h1 id="pageTitle">Dashboard</h1>
+                <p id="pageSubtitle">
+                    Municipal Property Tax Management System
+                </p>
+            </div>
+
+            <div class="top-actions">
+
+                <div class="current-year">
+                    Assessment Year:
+                    <strong>2026</strong>
+                </div>
+
+                <div class="admin-profile">
+                    <div class="avatar">A</div>
+                    <div>
+                        <strong>Administrator</strong>
+                        <small>Municipal Corporation</small>
+                    </div>
+                </div>
+
+                <button type="button" class="logout-btn" onclick="logout()">
+                    Logout
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- ADMIN DASHBOARD -->
+        <section id="dashboard" class="page active-page">
+
+            <div class="welcome-card">
+
+                <div>
+                    <span class="welcome-label">MUNICIPAL CORPORATION</span>
+
+                    <h2>Property Tax Administration</h2>
+
+                    <p>
+                        Manage property owners, assessments, tax slabs,
+                        payments and outstanding dues from one centralized system.
+                    </p>
+                </div>
+
+                <div class="welcome-icon">
+                    🏛️
+                </div>
+
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">👤</div>
+                    <div>
+                        <span>Total Owners</span>
+                        <strong id="totalOwners">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">🏠</div>
+                    <div>
+                        <span>Total Properties</span>
+                        <strong id="totalProperties">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">📋</div>
+                    <div>
+                        <span>Assessments</span>
+                        <strong id="totalAssessments">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">💰</div>
+                    <div>
+                        <span>Tax Assessed</span>
+                        <strong id="totalTax">₹0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon teal">💳</div>
+                    <div>
+                        <span>Total Payments</span>
+                        <strong id="totalPayments">₹0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">⚠️</div>
+                    <div>
+                        <span>Outstanding Dues</span>
+                        <strong id="totalDues">₹0</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="dashboard-grid">
+
+                <div class="panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Recent Assessments</h3>
+                            <p>Latest property tax assessments</p>
+                        </div>
+
+                        <button class="outline-btn"
+                                onclick="showAdminPage('assessments')">
+                            View All
+                        </button>
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Assessment ID</th>
+                                    <th>Property ID</th>
+                                    <th>Year</th>
+                                    <th>Tax Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recentAssessments"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ADMIN OWNERS -->
+        <section id="owners" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Property Owners</h2>
+                    <p>Manage registered property owners</p>
+                </div>
+
+                <button class="primary-btn" onclick="openModal('ownerModal')">
+                    + Add Owner
+                </button>
+            </div>
+
+            <div class="panel">
+
+                <div class="toolbar">
+
+                    <input
+                        type="text"
+                        id="ownerSearch"
+                        placeholder="Search owner by name, ID or phone..."
+                        onkeyup="renderOwners()"
+                    >
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Owner ID</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Address</th>
+                                <th>Properties</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ownersTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ADMIN PROPERTIES -->
+        <section id="properties" class="page">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Properties</h2>
+                    <p>Manage municipal property records</p>
+                </div>
+
+                <button class="primary-btn"
+                        onclick="openModal('propertyModal')">
+                    + Register Property
+                </button>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="toolbar">
+
+                    <input
+                        type="text"
+                        id="propertySearch"
+                        placeholder="Search property..."
+                        onkeyup="renderProperties()"
+                    >
+
+                    <select id="propertyFilter"
+                            onchange="renderProperties()">
+
+                        <option value="">All Property Types</option>
+                        <option value="Residential">Residential</option>
+                        <option value="Commercial">Commercial</option>
+                        <option value="Industrial">Industrial</option>
+
+                    </select>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Property ID</th>
+                                <th>Owner</th>
+                                <th>Type</th>
+                                <th>Zone</th>
+                                <th>Area</th>
+                                <th>Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="propertiesTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ADMIN ASSESSMENTS -->
+        <section id="assessments" class="page">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Tax Assessments</h2>
+                    <p>Create and manage annual property tax assessments</p>
+                </div>
+
+                <button class="primary-btn"
+                        onclick="openModal('assessmentModal')">
+                    + New Assessment
+                </button>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Assessment ID</th>
+                                <th>Property ID</th>
+                                <th>Owner</th>
+                                <th>Year</th>
+                                <th>Tax Slab</th>
+                                <th>Tax Amount</th>
+                                <th>Paid</th>
+                                <th>Outstanding</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="assessmentsTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ADMIN TAX SLABS -->
+        <section id="taxslabs" class="page">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Tax Slabs</h2>
+                    <p>
+                        Property tax rate master data
+                    </p>
+                </div>
+
+                <button class="primary-btn"
+                        onclick="openModal('slabModal')">
+                    + Add Tax Slab
+                </button>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>TaxSlab ID</th>
+                                <th>Property Type</th>
+                                <th>Zone</th>
+                                <th>Rate / Sq.Ft</th>
+                                <th>Penalty %</th>
+                                <th>Effective Year</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="slabsTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ADMIN PAYMENTS -->
+        <section id="payments" class="page">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Payment Management</h2>
+                    <p>Record and manage property tax payments</p>
+                </div>
+
+                <button class="primary-btn"
+                        onclick="openModal('paymentModal')">
+                    + Record Payment
+                </button>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Assessment ID</th>
+                                <th>Property ID</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="paymentsTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ADMIN DUES -->
+        <section id="dues" class="page">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Pending Dues</h2>
+                    <p>
+                        Outstanding property tax by assessment year
+                    </p>
+                </div>
+
+                <button class="primary-btn"
+                        onclick="calculatePenalties()">
+                    Calculate Penalties
+                </button>
+
+            </div>
+
+            <div class="dues-summary">
+
+                <div class="due-box">
+                    <span>Total Outstanding</span>
+                    <strong id="duesAmount">₹0</strong>
+                </div>
+
+                <div class="due-box">
+                    <span>Pending Assessments</span>
+                    <strong id="pendingCount">0</strong>
+                </div>
+
+                <div class="due-box">
+                    <span>Total Penalty</span>
+                    <strong id="penaltyAmount">₹0</strong>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Property ID</th>
+                                <th>Owner</th>
+                                <th>Assessment Year</th>
+                                <th>Tax</th>
+                                <th>Paid</th>
+                                <th>Penalty</th>
+                                <th>Total Due</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="duesTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ADMIN REPORTS -->
+        <section id="reports" class="page">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>Reports</h2>
+
+                    <p>
+                        Municipal property tax summary
+                    </p>
+
+                </div>
+
+                <button class="primary-btn"
+                        onclick="window.print()">
+                    🖨 Print Report
+                </button>
+
+            </div>
+
+            <div class="report-grid">
+
+                <div class="report-card">
+
+                    <span>Total Properties</span>
+
+                    <strong id="reportProperties">
+                        0
+                    </strong>
+
+                </div>
+
+                <div class="report-card">
+
+                    <span>Total Tax Assessed</span>
+
+                    <strong id="reportTax">
+                        ₹0
+                    </strong>
+
+                </div>
+
+                <div class="report-card">
+
+                    <span>Total Collection</span>
+
+                    <strong id="reportCollection">
+                        ₹0
+                    </strong>
+
+                </div>
+
+                <div class="report-card">
+
+                    <span>Total Outstanding</span>
+
+                    <strong id="reportOutstanding">
+                        ₹0
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <h3>Assessment Collection Summary</h3>
+
+                <div class="progress-container">
+
+                    <div class="progress-label">
+
+                        <span>Tax Collection Rate</span>
+
+                        <strong id="collectionPercentage">
+                            0%
+                        </strong>
+
+                    </div>
+
+                    <div class="progress">
+
+                        <div id="collectionProgress"
+                             class="progress-bar">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ================= USER PORTAL ================= -->
+
+<div id="userApp" class="hidden">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">🏠</div>
+            <div>
+                <h2>Municipal Tax</h2>
+                <span>Property Owner Portal</span>
+            </div>
+        </div>
+
+        <nav>
+
+            <button class="nav-item active" onclick="showUserPage('userDashboard', this)">
+                <span>📊</span> Dashboard
+            </button>
+
+            <button class="nav-item" onclick="showUserPage('userPropertiesPage', this)">
+                <span>🏠</span> My Properties
+            </button>
+
+            <button class="nav-item" onclick="showUserPage('userAssessmentsPage', this)">
+                <span>📋</span> My Assessments
+            </button>
+
+            <button class="nav-item" onclick="showUserPage('userDuesPage', this)">
+                <span>⚠️</span> Pending Dues
+            </button>
+
+            <button class="nav-item" onclick="showUserPage('userPaymentsPage', this)">
+                <span>💳</span> My Payments
+            </button>
+
+            <button class="nav-item" onclick="showUserPage('userProfilePage', this)">
+                <span>👤</span> My Profile
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Citizen Tax Portal</p>
+            <small>Municipal Corporation</small>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <h1 id="userPageTitle">Dashboard</h1>
+                <p id="userPageSubtitle">
+                    View your property records and pay tax dues
+                </p>
+            </div>
+
+            <div class="top-actions">
+
+                <div class="current-year">
+                    Assessment Year:
+                    <strong>2026</strong>
+                </div>
+
+                <div class="admin-profile">
+                    <div id="userAvatar" class="avatar">U</div>
+                    <div>
+                        <strong id="userDisplayName">Property Owner</strong>
+                        <small id="userDisplayId">ID: -</small>
+                    </div>
+                </div>
+
+                <button type="button" class="logout-btn" onclick="logout()">
+                    Logout
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- USER DASHBOARD -->
+        <section id="userDashboard" class="page active-page">
+
+            <div class="welcome-card">
+
+                <div>
+                    <span class="welcome-label">PROPERTY OWNER PORTAL</span>
+
+                    <h2 id="userWelcomeHeading">Welcome</h2>
+
+                    <p>
+                        Review your registered properties, check annual tax assessments,
+                        view pending dues, and submit payments online.
+                    </p>
+                </div>
+
+                <div class="welcome-icon">
+                    🏠
+                </div>
+
+            </div>
+
+            <div class="stats-grid user-stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon green">🏠</div>
+                    <div>
+                        <span>My Properties</span>
+                        <strong id="userTotalProperties">0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">💰</div>
+                    <div>
+                        <span>Total Tax Assessed</span>
+                        <strong id="userTotalTax">₹0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon teal">💳</div>
+                    <div>
+                        <span>Total Paid</span>
+                        <strong id="userTotalPayments">₹0</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon red">⚠️</div>
+                    <div>
+                        <span>Pending Dues</span>
+                        <strong id="userTotalDues">₹0</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>My Recent Assessments</h3>
+                        <p>Latest property tax assessments linked to your account</p>
+                    </div>
+
+                    <button class="outline-btn"
+                            onclick="showUserPage('userAssessmentsPage')">
+                        View All
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Assessment ID</th>
+                                <th>Property ID</th>
+                                <th>Year</th>
+                                <th>Tax Amount</th>
+                                <th>Paid</th>
+                                <th>Outstanding</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="userRecentAssessments"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- USER PROPERTIES -->
+        <section id="userPropertiesPage" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My Properties</h2>
+                    <p>Properties registered under your Owner ID (managed by Administrator)</p>
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Property ID</th>
+                                <th>Type</th>
+                                <th>Zone</th>
+                                <th>Area</th>
+                                <th>Address</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="userPropertiesTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- USER ASSESSMENTS -->
+        <section id="userAssessmentsPage" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My Tax Assessments</h2>
+                    <p>Annual property tax assessments for your properties</p>
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Assessment ID</th>
+                                <th>Property ID</th>
+                                <th>Year</th>
+                                <th>Tax Slab</th>
+                                <th>Tax Amount</th>
+                                <th>Paid</th>
+                                <th>Outstanding</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="userAssessmentsTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- USER PENDING DUES -->
+        <section id="userDuesPage" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Pending Dues</h2>
+                    <p>Unpaid tax balances and applicable late penalties</p>
+                </div>
+
+                <button class="primary-btn"
+                        onclick="openUserPaymentModal()">
+                    + Pay Pending Tax
+                </button>
+            </div>
+
+            <div class="dues-summary">
+
+                <div class="due-box">
+                    <span>My Outstanding Tax</span>
+                    <strong id="userDuesAmount">₹0</strong>
+                </div>
+
+                <div class="due-box">
+                    <span>Pending Assessments</span>
+                    <strong id="userPendingCount">0</strong>
+                </div>
+
+                <div class="due-box">
+                    <span>Estimated Penalty</span>
+                    <strong id="userPenaltyAmount">₹0</strong>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Assessment ID</th>
+                                <th>Property ID</th>
+                                <th>Year</th>
+                                <th>Tax</th>
+                                <th>Paid</th>
+                                <th>Outstanding</th>
+                                <th>Penalty</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="userDuesTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- USER PAYMENTS -->
+        <section id="userPaymentsPage" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My Payments</h2>
+                    <p>History of tax payments made from your account</p>
+                </div>
+
+                <button class="primary-btn"
+                        onclick="openUserPaymentModal()">
+                    + Make Payment
+                </button>
+            </div>
+
+            <div class="panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Payment ID</th>
+                                <th>Assessment ID</th>
+                                <th>Property ID</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Method</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="userPaymentsTable"></tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- USER PROFILE -->
+        <section id="userProfilePage" class="page">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My Profile</h2>
+                    <p>Registered property owner account details</p>
+                </div>
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Account Information</h3>
+                        <p>Use your Owner ID or registered Phone Number to log in</p>
+                    </div>
+                </div>
+
+                <div id="userProfileDetails" class="profile-grid"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ================= ADMIN MODALS ================= -->
+
+<div id="ownerModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2 id="ownerModalTitle">Add Property Owner</h2>
+
+            <button onclick="closeModal('ownerModal')">
+                ×
+            </button>
+
+        </div>
+
+        <form id="ownerForm" onsubmit="saveOwner(event)">
+
+            <input type="hidden" id="ownerId">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Owner Name</label>
+
+                    <input id="ownerName"
+                           required
+                           placeholder="Enter full name">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Phone</label>
+
+                    <input id="ownerPhone"
+                           required
+                           pattern="[0-9]{10}"
+                           placeholder="10-digit phone">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Email</label>
+
+                    <input id="ownerEmail"
+                           type="email"
+                           required
+                           placeholder="Email address">
+
+                </div>
+
+                <div class="form-group full">
+
+                    <label>Address</label>
+
+                    <textarea id="ownerAddress"
+                              required
+                              placeholder="Complete address"></textarea>
+
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        class="secondary-btn"
+                        onclick="closeModal('ownerModal')">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="primary-btn">
+                    Save Owner
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div id="propertyModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2 id="propertyModalTitle">Register Property</h2>
+
+            <button onclick="closeModal('propertyModal')">
+                ×
+            </button>
+
+        </div>
+
+        <form id="propertyForm" onsubmit="saveProperty(event)">
+
+            <input type="hidden" id="propertyId">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Owner</label>
+
+                    <select id="propertyOwner"
+                            required>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Property Type</label>
+
+                    <select id="propertyType"
+                            required>
+
+                        <option value="">Select Type</option>
+                        <option>Residential</option>
+                        <option>Commercial</option>
+                        <option>Industrial</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Zone</label>
+
+                    <select id="propertyZone"
+                            required>
+
+                        <option value="">Select Zone</option>
+                        <option>Zone A</option>
+                        <option>Zone B</option>
+                        <option>Zone C</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Area (Sq.Ft)</label>
+
+                    <input id="propertyArea"
+                           type="number"
+                           min="1"
+                           required>
+
+                </div>
+
+                <div class="form-group full">
+
+                    <label>Property Address</label>
+
+                    <textarea id="propertyAddress"
+                              required></textarea>
+
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        class="secondary-btn"
+                        onclick="closeModal('propertyModal')">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        id="propertySubmitBtn"
+                        class="primary-btn">
+                    Register Property
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div id="assessmentModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2 id="assessmentModalTitle">Create Tax Assessment</h2>
+
+            <button onclick="closeModal('assessmentModal')">
+                ×
+            </button>
+
+        </div>
+
+        <form id="assessmentForm" onsubmit="saveAssessment(event)">
+
+            <input type="hidden" id="assessmentId">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Property</label>
+
+                    <select id="assessmentProperty"
+                            required
+                            onchange="updateSlabPreview()">
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Assessment Year</label>
+
+                    <input id="assessmentYear"
+                           type="number"
+                           value="2026"
+                           min="2000"
+                           max="2100"
+                           required
+                           oninput="updateSlabPreview()">
+
+                </div>
+
+                <div class="form-group full">
+
+                    <div id="slabPreview"
+                         class="slab-preview">
+                        Select a property to view applicable tax slab.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        class="secondary-btn"
+                        onclick="closeModal('assessmentModal')">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        id="assessmentSubmitBtn"
+                        class="primary-btn">
+                    Create Assessment
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div id="slabModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2 id="slabModalTitle">Add Tax Slab</h2>
+
+            <button onclick="closeModal('slabModal')">
+                ×
+            </button>
+
+        </div>
+
+        <form id="slabForm" onsubmit="saveSlab(event)">
+
+            <input type="hidden" id="slabId">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Property Type</label>
+
+                    <select id="slabType" required>
+
+                        <option value="">Select Type</option>
+                        <option>Residential</option>
+                        <option>Commercial</option>
+                        <option>Industrial</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Zone</label>
+
+                    <select id="slabZone" required>
+
+                        <option value="">Select Zone</option>
+                        <option>Zone A</option>
+                        <option>Zone B</option>
+                        <option>Zone C</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Rate / Sq.Ft</label>
+
+                    <input id="slabRate"
+                           type="number"
+                           step="0.01"
+                           min="0"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Penalty %</label>
+
+                    <input id="slabPenalty"
+                           type="number"
+                           step="0.01"
+                           min="0"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Effective Year</label>
+
+                    <input id="slabYear"
+                           type="number"
+                           value="2026"
+                           required>
+
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        class="secondary-btn"
+                        onclick="closeModal('slabModal')">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="primary-btn">
+                    Save Tax Slab
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div id="paymentModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>Record Payment</h2>
+
+            <button onclick="closeModal('paymentModal')">
+                ×
+            </button>
+
+        </div>
+
+        <form id="paymentForm" onsubmit="recordPayment(event)">
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+
+                    <label>Assessment</label>
+
+                    <select id="paymentAssessment"
+                            required
+                            onchange="updatePaymentBalance()">
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Outstanding Balance</label>
+
+                    <input id="paymentBalance"
+                           readonly
+                           value="₹0">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Payment Amount</label>
+
+                    <input id="paymentAmount"
+                           type="number"
+                           step="0.01"
+                           min="1"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Payment Method</label>
+
+                    <select id="paymentMethod"
+                            required>
+
+                        <option value="">Select Method</option>
+                        <option>Cash</option>
+                        <option>UPI</option>
+                        <option>Debit Card</option>
+                        <option>Credit Card</option>
+                        <option>Net Banking</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        class="secondary-btn"
+                        onclick="closeModal('paymentModal')">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="primary-btn">
+                    Record Payment
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- ================= USER PAYMENT MODAL ================= -->
+
+<div id="userPaymentModal" class="modal">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>Pay Property Tax</h2>
+
+            <button onclick="closeModal('userPaymentModal')">
+                ×
+            </button>
+
+        </div>
+
+        <form id="userPaymentForm" onsubmit="submitUserPayment(event)">
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+
+                    <label>Select Pending Assessment</label>
+
+                    <select id="userPaymentAssessment"
+                            required
+                            onchange="updateUserPaymentBalance()">
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Outstanding Balance</label>
+
+                    <input id="userPaymentBalance"
+                           readonly
+                           value="₹0">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Payment Amount</label>
+
+                    <input id="userPaymentAmount"
+                           type="number"
+                           step="0.01"
+                           min="1"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Payment Method</label>
+
+                    <select id="userPaymentMethod"
+                            required>
+
+                        <option value="">Select Method</option>
+                        <option>UPI</option>
+                        <option>Debit Card</option>
+                        <option>Credit Card</option>
+                        <option>Net Banking</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+
+                <button type="button"
+                        class="secondary-btn"
+                        onclick="closeModal('userPaymentModal')">
+                    Cancel
+                </button>
+
+                <button type="submit"
+                        class="primary-btn">
+                    Pay Now
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- TOAST -->
+
+<div id="toast" class="toast"></div>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>
